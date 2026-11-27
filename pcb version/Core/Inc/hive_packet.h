@@ -32,6 +32,16 @@ typedef struct __attribute__((packed)) {
 	uint16_t backlog;
 
 	int32_t weight;
+	int32_t w2;
+	int32_t w3;
+	int32_t w4;
+	int32_t w5;
+	int32_t w6;
+	int32_t w7;
+	int32_t w8;
+	int32_t w9;
+	int32_t w10;
+
 	int16_t temperature; // 0.01 deg C
 	uint16_t humidity;  // 0.01 % RH
 

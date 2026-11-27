@@ -246,19 +246,29 @@ int main(void) {
 		} else {
 
 			// Powered On
-
 			nau7802_error = 0;
-			if (NAU7802_ReadADCBlocking(&weight) != HAL_OK) {
+			if (NAU7802_ReadADCAveraged(&weight) != HAL_OK) {
 				weight = 0;
 				nau7802_error = 1;
-			}
-			// throw those away
-			// give it 5 sample conversion times (see datasheet)
-			HAL_Delay(500);
-
-			if (NAU7802_ReadADCBlocking(&weight) != HAL_OK) {
-				weight = 0;
-				nau7802_error = 1;
+			} else {
+				NAU7802_ReadADCBlocking(&weight);
+				packet.w2 = weight;
+				NAU7802_ReadADCBlocking(&weight);
+				packet.w3 = weight;
+				NAU7802_ReadADCBlocking(&weight);
+				packet.w4 = weight;
+				NAU7802_ReadADCBlocking(&weight);
+				packet.w5 = weight;
+				NAU7802_ReadADCBlocking(&weight);
+				packet.w6 = weight;
+				NAU7802_ReadADCBlocking(&weight);
+				packet.w7 = weight;
+				NAU7802_ReadADCBlocking(&weight);
+				packet.w8 = weight;
+				NAU7802_ReadADCBlocking(&weight);
+				packet.w9 = weight;
+				NAU7802_ReadADCBlocking(&weight);
+				packet.w10 = weight;
 			}
 
 			htu21d_error = htu21d_read_temperature_humidity(&htu21d,
@@ -337,8 +347,11 @@ int main(void) {
 			}
 
 			// naptime!
-			EnterSleep();
-			PowerUp();
+			/* haha just kidding (ADC testing)
+			 EnterSleep();
+			 PowerUp();
+			 */
+			HAL_Delay(60 * 1000);
 		}
 	}
 

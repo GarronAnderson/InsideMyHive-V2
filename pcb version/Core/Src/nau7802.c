@@ -9,9 +9,10 @@
 
 extern I2C_HandleTypeDef hi2c1;
 
-#define NAU7802_ADDRESS     0x2A
+#define NAU7802_ADDRESS          0x2A
 
-#define NAU7802_TIMEOUT_MS  500
+#define NAU7802_TIMEOUT_MS       500
+#define NAU7802_NUM_AVG_SAMPLES  10
 
 /* register maps */
 
@@ -303,4 +304,27 @@ HAL_StatusTypeDef NAU7802_ReadADCBlocking(int32_t *value) {
 	}
 
 	return NAU7802_ReadADC(value);
+}
+
+HAL_StatusTypeDef NAU7802_ReadADCAveraged(int32_t *value) {
+	if (value == NULL)
+		return HAL_ERROR;
+
+	// throw away the first reading
+	int32_t trash;
+	HAL_StatusTypeDef ret = NAU7802_ReadADCBlocking(&trash);
+	if (ret != HAL_OK)
+		return ret;
+
+	int32_t weight;
+	int64_t sum = 0;
+	for (int i = 0; i < NAU7802_NUM_AVG_SAMPLES; i++) {
+		ret = NAU7802_ReadADCBlocking(&weight);
+		if (ret != HAL_OK)
+			return ret;
+		sum += weight;
+	}
+
+	*value = (sum / NAU7802_NUM_AVG_SAMPLES);
+	return HAL_OK;
 }
