@@ -251,6 +251,7 @@ int main(void) {
 				weight = 0;
 				nau7802_error = 1;
 			} else {
+				packet.weight = weight;
 				NAU7802_ReadADCBlocking(&weight);
 				packet.w2 = weight;
 				NAU7802_ReadADCBlocking(&weight);
@@ -267,7 +268,7 @@ int main(void) {
 				packet.w8 = weight;
 				NAU7802_ReadADCBlocking(&weight);
 				packet.w9 = weight;
-				NAU7802_ReadADCBlocking(&weight);
+				NAU7802_ReadCh1Offset(&weight);
 				packet.w10 = weight;
 			}
 
@@ -347,11 +348,8 @@ int main(void) {
 			}
 
 			// naptime!
-			/* haha just kidding (ADC testing)
-			 EnterSleep();
-			 PowerUp();
-			 */
-			HAL_Delay(60 * 1000);
+			EnterSleep();
+			PowerUp();
 		}
 	}
 

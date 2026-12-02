@@ -19,6 +19,7 @@ extern I2C_HandleTypeDef hi2c1;
 #define NAU7802_PU_CTRL     0x00
 #define NAU7802_CTRL1       0x01
 #define NAU7802_CTRL2       0x02
+#define NAU7802_CAL_OFST_1  0x03
 #define NAU7802_ADCO_B2     0x12
 #define NAU7802_ADCO_B1     0x13
 #define NAU7802_ADCO_B0     0x14
@@ -326,5 +327,25 @@ HAL_StatusTypeDef NAU7802_ReadADCAveraged(int32_t *value) {
 	}
 
 	*value = (sum / NAU7802_NUM_AVG_SAMPLES);
+	return HAL_OK;
+}
+
+HAL_StatusTypeDef NAU7802_ReadCh1Offset(int32_t *value) {
+	uint8_t data[3];
+
+	if (HAL_I2C_Mem_Read(&hi2c1,
+	NAU7802_ADDRESS << 1,
+	NAU7802_CAL_OFST_1,
+	I2C_MEMADD_SIZE_8BIT, data, 3,
+	HAL_MAX_DELAY) != HAL_OK) {
+		return HAL_ERROR;
+	}
+
+	*value = ((int32_t) data[0] << 16) | ((int32_t) data[1] << 8) | data[2];
+
+	// Sign extend 24-bit value
+	if (*value & 0x800000)
+		*value |= 0xFF000000;
+
 	return HAL_OK;
 }
